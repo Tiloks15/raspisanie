@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 from aiogram import Bot
+import pytz
 
 import database as db
 from config import SCHEDULE_TIMES, NOTIFY_BEFORE_MINUTES, WEEKDAYS
@@ -16,6 +17,7 @@ class NotificationScheduler:
     
     def __init__(self, bot: Bot):
         self.bot = bot
+        self.timezone = pytz.timezone("Europe/Moscow")
         self.scheduler = AsyncIOScheduler(timezone="Europe/Moscow")
         
     def start(self):
@@ -38,7 +40,7 @@ class NotificationScheduler:
     
     async def check_and_send_notifications(self):
         """Проверить и отправить уведомления о парах"""
-        now = datetime.now()
+        now = datetime.now(self.timezone)
         weekday = now.weekday()
         
         # Воскресенье - выходной
@@ -80,7 +82,8 @@ class NotificationScheduler:
         if not users:
             return
         
-        weekday_name = WEEKDAYS[datetime.now().weekday()]
+        now = datetime.now(self.timezone)
+        weekday_name = WEEKDAYS[now.weekday()]
         
         message_text = (
             f"🔔 <b>Напоминание о паре!</b>\n\n"
